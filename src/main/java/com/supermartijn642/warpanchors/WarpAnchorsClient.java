@@ -11,8 +11,9 @@ import com.supermartijn642.warpanchors.content.screen.WarpAnchorScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
-import net.minecraft.client.color.item.ItemTintSources;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 
 import java.util.List;
 
@@ -26,7 +27,7 @@ public class WarpAnchorsClient implements ClientModInitializer {
             List.of(state -> state.getValue(WarpAnchorBlock.COLOR).getTint()),
             WarpAnchors.warpAnchor
         );
-        ItemTintSources.ID_MAPPER.put(WarpAnchors.identifier("color"), WarpAnchorItemModel.TINT_CODEC);
+        Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, WarpAnchors.identifier("color"), WarpAnchorItemModel.TINT_CODEC);
         ParticleProviderRegistry.getInstance().register(WarpAnchors.warpParticle, WarpParticleProvider::new);
     }
 

@@ -16,6 +16,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.CommonColors;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -128,7 +129,7 @@ public class WarpAnchorBlock extends BaseBlock implements EntityHoldingBlock {
         }
 
         public int getTint(){
-            return this.dyeColor == null ? -1 : this.dyeColor.getTextureDiffuseColor();
+            return this.dyeColor == null ? -1 : CommonColors.TEXTURE_TINT_COLORS.pick(this.dyeColor);
         }
 
         public Component getTranslation(){
