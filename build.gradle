@@ -5,11 +5,11 @@ plugins {
 dependencies {
     // Core library
 //    implementation "curse.maven:supermartijn642s-core-lib-454372:${core_library_file}"
-    implementation "com.supermartijn642:supermartijn642corelib:1.1.26-fabric-mc26.4"
+    implementation "com.supermartijn642:supermartijn642corelib:1.1.27-fabric-mc26.4"
     // Config library
 //    implementation "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
     implementation "com.supermartijn642:supermartijn642configlib:1.1.8-fabric-mc26.4"
-    // Fusion (no 26.4 build yet: Fabric API 26.4 has no renderer API)
+    // Fusion (no 26.4 build yet)
 //    implementation "curse.maven:fusion-connected-textures-854949:${fusion_file}"
 
     // Just Enough Items
