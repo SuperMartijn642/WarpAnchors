@@ -15,9 +15,9 @@ import net.minecraft.core.Registry;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.InitializeClientRegistriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -34,8 +34,9 @@ public class WarpAnchorsClient {
                 WarpAnchors.warpAnchor
             );
         });
-        eventBus.addListener((Consumer<InitializeClientRegistriesEvent>)e -> {
-            Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE,WarpAnchors.identifier("color"), WarpAnchorItemModel.TINT_CODEC);
+        eventBus.addListener((Consumer<RegisterEvent>)e -> {
+            if(e.getRegistryKey().equals(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE.key()))
+                Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, WarpAnchors.identifier("color"), WarpAnchorItemModel.TINT_CODEC);
         });
         DeferredClientRegister.ParticleProviders particleProviders = new DeferredClientRegister.ParticleProviders(WarpAnchors.MODID);
         particleProviders.register("warp", () -> ParticleResources.instantiateSpriteParticleRegistration(WarpAnchors.warpParticle, WarpParticleProvider::new));
