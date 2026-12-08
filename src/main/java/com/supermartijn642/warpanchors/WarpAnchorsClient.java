@@ -8,13 +8,16 @@ import com.supermartijn642.warpanchors.content.WarpAnchorBlockEntity;
 import com.supermartijn642.warpanchors.content.WarpAnchorItemModel;
 import com.supermartijn642.warpanchors.content.particle.WarpParticleProvider;
 import com.supermartijn642.warpanchors.content.screen.WarpAnchorScreen;
-import net.minecraft.client.color.item.ItemTintSources;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.InitializeClientRegistriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -31,12 +34,12 @@ public class WarpAnchorsClient {
                 WarpAnchors.warpAnchor
             );
         });
-        eventBus.addListener((Consumer<RegisterColorHandlersEvent.ItemTintSources>)e -> {
-            e.register(WarpAnchors.identifier("color"), WarpAnchorItemModel.TINT_CODEC);
+        eventBus.addListener((Consumer<InitializeClientRegistriesEvent>)e -> {
+            Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE,WarpAnchors.identifier("color"), WarpAnchorItemModel.TINT_CODEC);
         });
-        eventBus.addListener((Consumer<RegisterParticleProvidersEvent>)e -> {
-            e.registerSpriteSet(WarpAnchors.warpParticle, WarpParticleProvider::new);
-        });
+        DeferredClientRegister.ParticleProviders particleProviders = new DeferredClientRegister.ParticleProviders(WarpAnchors.MODID);
+        particleProviders.register("warp", () -> ParticleResources.instantiateSpriteParticleRegistration(WarpAnchors.warpParticle, WarpParticleProvider::new));
+        particleProviders.register(eventBus);
     }
 
     public static void showAnchorScreen(BlockPos pos, boolean editable){
