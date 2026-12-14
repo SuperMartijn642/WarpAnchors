@@ -8,10 +8,14 @@ import com.supermartijn642.warpanchors.content.WarpAnchorBlockEntity;
 import com.supermartijn642.warpanchors.content.WarpAnchorItemModel;
 import com.supermartijn642.warpanchors.content.particle.WarpParticleProvider;
 import com.supermartijn642.warpanchors.content.screen.WarpAnchorScreen;
-import net.minecraft.client.color.item.ItemTintSources;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.RegisterEvent;
 
 import java.util.List;
 
@@ -26,10 +30,15 @@ public class WarpAnchorsClient {
                 WarpAnchors.warpAnchor
             );
         });
-        ItemTintSources.ID_MAPPER.put(WarpAnchors.identifier("color"), WarpAnchorItemModel.TINT_CODEC);
-        RegisterParticleProvidersEvent.BUS.addListener(e -> {
-            e.registerSpriteSet(WarpAnchors.warpParticle, WarpParticleProvider::new);
-        });
+        // Client registries are only writable during their RegisterEvent
+        RegisterEvent.getBus(FMLJavaModLoadingContext.get().getModBusGroup()).addListener(WarpAnchorsClient::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent e){
+        if(e.getRegistryKey().equals(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE.key()))
+            Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, WarpAnchors.identifier("color"), WarpAnchorItemModel.TINT_CODEC);
+        else if(e.getRegistryKey().equals(BuiltInClientRegistries.PARTICLE_PROVIDER.key()))
+            ParticleResources.register((WritableRegistry)BuiltInClientRegistries.PARTICLE_PROVIDER, WarpAnchors.warpParticle, WarpParticleProvider::new);
     }
 
     public static void showAnchorScreen(BlockPos pos, boolean editable){

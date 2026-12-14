@@ -3,35 +3,27 @@ package com.supermartijn642.warpanchors.content;
 import com.google.common.collect.Iterables;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.supermartijn642.core.ClientUtils;
+import com.supermartijn642.core.render.RenderUtils;
 import com.supermartijn642.warpanchors.WarpAnchors;
 import com.supermartijn642.warpanchors.WarpAnchorsConfig;
 import com.supermartijn642.warpanchors.content.packets.WarpPacket;
 import com.supermartijn642.warpanchors.extension.SubmitNodeCollectorExtension;
-import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.client.Camera;
-import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -53,8 +45,6 @@ public final class WarpHandler {
      * If an anchor is further than this threshold, it will be rendered as if at the threshold distance.
      */
     private static final float ENLARGE_THRESHOLD = 20, ENLARGE_NAME_THRESHOLD = 5;
-    private static final Matrix4fc IDENTITY_MATRIX = new Matrix4f().identity();
-    private static final RandomSource RANDOM_SOURCE = RandomSource.createThreadLocalInstance();
     private static final List<BlockModelRenderState> ANCHOR_RENDER_STATES = new ArrayList<>();
     private static final List<BlockPos.MutableBlockPos> ANCHOR_POSITIONS = new ArrayList<>();
     private static final PoseStack POSE_STACK = new PoseStack();
@@ -161,7 +151,6 @@ public final class WarpHandler {
         float targetedAnchorAngle = (float)Math.PI;
         ClientLevel level = ClientUtils.getWorld();
         BlockStateModelSet blockModels = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet();
-        BlockColors blockColors = ClientUtils.getMinecraft().getBlockColors();
         Vector3f dummyVector = new Vector3f();
         int range = WarpAnchorsConfig.anchorRange.get();
         for(WarpAnchorBlockEntity anchor : anchors){
@@ -184,15 +173,7 @@ public final class WarpHandler {
             }
             renderPos.set(anchorPos);
             BlockStateModel model = blockModels.get(anchorState);
-            ModelData modelData = model.getModelData(level, anchorPos, anchorState, level.getModelDataManager().getAtOrEmpty(anchorPos));
-            boolean hasTranslucency = model.hasMaterialFlag(BakedQuad.FLAG_TRANSLUCENT);
-            List<BlockStateModelPart> parts = blockRenderState.setupModel(IDENTITY_MATRIX, hasTranslucency);
-            RANDOM_SOURCE.setSeed(anchorState.getSeed(anchorPos));
-            model.collectParts(RANDOM_SOURCE, parts, modelData);
-            IntList tintLayers = blockRenderState.tintLayers();
-            tintLayers.clear();
-            for(BlockTintSource tintSource : blockColors.getTintSources(anchorState))
-                tintLayers.add(tintSource.colorInWorld(anchorState, level, anchorPos));
+            RenderUtils.setupBlockModel(blockRenderState, model, level, anchorPos, anchorState, anchorState.getSeed(anchorPos));
 
             // Check if anchor is targeted
             float angle = lookDirection.angle(dummyVector.set(anchorPos.getX() + 0.5, anchorPos.getY() + 0.5, anchorPos.getZ() + 0.5).sub(cameraPosition));
