@@ -16,7 +16,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.List;
@@ -37,10 +36,9 @@ public class WarpAnchorsClient {
         eventBus.addListener((Consumer<RegisterEvent>)e -> {
             if(e.getRegistryKey().equals(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE.key()))
                 Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, WarpAnchors.identifier("color"), WarpAnchorItemModel.TINT_CODEC);
+            else if(e.getRegistryKey().equals(BuiltInClientRegistries.PARTICLE_PROVIDER.key()))
+                Registry.register(BuiltInClientRegistries.PARTICLE_PROVIDER, WarpAnchors.identifier("warp"), ParticleResources.instantiateSpriteParticleRegistration(WarpAnchors.warpParticle, WarpParticleProvider::new));
         });
-        DeferredClientRegister.ParticleProviders particleProviders = new DeferredClientRegister.ParticleProviders(WarpAnchors.MODID);
-        particleProviders.register("warp", () -> ParticleResources.instantiateSpriteParticleRegistration(WarpAnchors.warpParticle, WarpParticleProvider::new));
-        particleProviders.register(eventBus);
     }
 
     public static void showAnchorScreen(BlockPos pos, boolean editable){
