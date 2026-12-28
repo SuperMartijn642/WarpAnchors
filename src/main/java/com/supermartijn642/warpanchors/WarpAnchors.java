@@ -52,7 +52,10 @@ public class WarpAnchors {
         }
     });
 
-    public WarpAnchors(FMLJavaModLoadingContext context){
+    // Forge for 1.21 can't pass the context to the constructor yet
+    @SuppressWarnings("removal")
+    public WarpAnchors(){
+        FMLJavaModLoadingContext context = FMLJavaModLoadingContext.get();
         CHANNEL.registerMessage(OpenScreenPacket.class, OpenScreenPacket::new, PacketDirection.SERVER_TO_CLIENT, true);
         CHANNEL.registerMessage(RequestScreenPacket.class, RequestScreenPacket::new, PacketDirection.CLIENT_TO_SERVER, true);
         CHANNEL.registerMessage(SetColorPacket.class, SetColorPacket::new, PacketDirection.CLIENT_TO_SERVER, true);
