@@ -21,7 +21,7 @@ import java.util.List;
 
 public class WarpAnchorsClient {
 
-    public static void init(){
+    public static void init(FMLJavaModLoadingContext context){
         ClientRegistrationHandler handler = ClientRegistrationHandler.get(WarpAnchors.MODID);
         handler.registerItemModelType("colorable", WarpAnchorItemModel.CODEC);
         RegisterColorHandlersEvent.Block.BUS.addListener(e -> {
@@ -31,7 +31,7 @@ public class WarpAnchorsClient {
             );
         });
         // Client registries are only writable during their RegisterEvent
-        RegisterEvent.getBus(FMLJavaModLoadingContext.get().getModBusGroup()).addListener(WarpAnchorsClient::onRegister);
+        RegisterEvent.getBus(context.getModBusGroup()).addListener(WarpAnchorsClient::onRegister);
     }
 
     private static void onRegister(RegisterEvent e){
